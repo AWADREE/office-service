@@ -1,0 +1,27 @@
+{
+  "name": "docx-pdf-render-service",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "ts-node-dev --respawn --transpile-only src/index.ts",
+    "build": "tsc -p .",
+    "start": "node dist/index.js"
+  },
+  "dependencies": {
+    "ajv": "^8.12.0",
+    "docxtemplater": "^3.37.14",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "pino": "^8.17.0",
+    "pizzip": "^3.1.7",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.12.12",
+    "@types/pizzip": "^3.0.3",
+    "ts-node-dev": "^2.0.0",
+    "typescript": "^5.4.5"
+  }
+}

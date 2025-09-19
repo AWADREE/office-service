@@ -1,0 +1,32 @@
+node_modules/
+dist/
+build/
+temp/
+.tmp/
+.env
+.env.local
+.env.*.local
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.log
+logs/
+coverage/
+*.lcov
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Editors / IDEs
+.vscode/
+.idea/
+
+# Caches
+.eslintcache
+.npm/
+.yarn/
+.pnpm-store/
+.cache/

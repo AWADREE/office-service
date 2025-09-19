@@ -1,0 +1,6 @@
+{
+  "employment_contract_v1": {
+    "file": "employment_contract_v1.docx",
+    "required": ["employeeName", "position", "startDate"]
+  }
+}
