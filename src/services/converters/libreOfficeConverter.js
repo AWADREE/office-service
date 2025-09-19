@@ -1,14 +1,14 @@
 import { spawn } from "child_process";
 import path from "path";
 import fs from "fs/promises";
-import { logger } from "../../utils/logger";
-import { ServiceError } from "../../utils/errors";
+import { logger } from "../../utils/logger.js";
+import { ServiceError } from "../../utils/errors.js";
 
 export async function convertWithLibreOffice(
-  docxPath: string,
-  outDir: string,
+  docxPath,
+  outDir,
   sofficePath = "soffice"
-): Promise<string> {
+) {
   return new Promise((resolve, reject) => {
     const args = [
       "--headless",
@@ -47,9 +47,7 @@ export async function convertWithLibreOffice(
   });
 }
 
-export async function libreOfficeAvailable(
-  sofficePath = "soffice"
-): Promise<boolean> {
+export async function libreOfficeAvailable(sofficePath = "soffice") {
   return new Promise((resolve) => {
     const proc = spawn(sofficePath, ["--version"]);
     let resolved = false;

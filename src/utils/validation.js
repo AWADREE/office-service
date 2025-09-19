@@ -1,5 +1,5 @@
 import Ajv from "ajv";
-import { ServiceError } from "./errors";
+import { ServiceError } from "./errors.js";
 
 const schema = {
   type: "object",
@@ -9,10 +9,7 @@ const schema = {
     data: { type: ["object", "null"] },
     options: {
       type: "object",
-      properties: {
-        strict: { type: "boolean" },
-        locale: { type: "string" },
-      },
+      properties: { strict: { type: "boolean" }, locale: { type: "string" } },
       additionalProperties: false,
     },
   },
@@ -20,9 +17,9 @@ const schema = {
 };
 
 const ajv = new Ajv({ allErrors: true });
-const validateFn = ajv.compile(schema as any);
+const validateFn = ajv.compile(schema);
 
-export function validateBody(body: any) {
+export function validateBody(body) {
   const valid = validateFn(body);
   if (!valid) {
     throw new ServiceError(

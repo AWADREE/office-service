@@ -1,18 +1,11 @@
 import fs from "fs";
 import path from "path";
-import { TemplateMeta } from "../../types";
-import { ServiceError } from "../../utils/errors";
-import { logger } from "../../utils/logger";
+import { ServiceError } from "../../utils/errors.js";
+import { logger } from "../../utils/logger.js";
 
-interface Cache {
-  registry?: Record<string, TemplateMeta>;
-  mtimeMs?: number;
-}
-const cache: Cache = {};
+const cache = {};
 
-export function loadRegistry(
-  templatesDir: string
-): Record<string, TemplateMeta> {
+export function loadRegistry(templatesDir) {
   const filePath = path.join(templatesDir, "templates.json");
   if (!fs.existsSync(filePath))
     throw new ServiceError("TEMPLATE_NOT_FOUND", "Template registry not found");
@@ -25,5 +18,5 @@ export function loadRegistry(
       entries: Object.keys(cache.registry).length,
     });
   }
-  return cache.registry!;
+  return cache.registry;
 }

@@ -1,9 +1,7 @@
 import mammoth from "mammoth";
 import puppeteer from "puppeteer";
 
-export async function fallbackHtmlConversion(
-  docxBuffer: Buffer
-): Promise<Buffer> {
+export async function fallbackHtmlConversion(docxBuffer) {
   const { value: html } = await mammoth.convertToHtml({ buffer: docxBuffer });
   const browser = await puppeteer.launch({
     args: ["--no-sandbox", "--disable-setuid-sandbox"],

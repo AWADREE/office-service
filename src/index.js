@@ -1,9 +1,9 @@
 import express from "express";
 import dotenv from "dotenv";
 import path from "path";
-import documentsRouter from "./routes/documents";
-import { logger } from "./utils/logger";
-import { libreOfficeAvailable } from "./services/converters/libreOfficeConverter";
+import documentsRouter from "./routes/documents.js";
+import { logger } from "./utils/logger.js";
+import { libreOfficeAvailable } from "./services/converters/libreOfficeConverter.js";
 
 dotenv.config();
 

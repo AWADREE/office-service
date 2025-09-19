@@ -1,14 +1,14 @@
 import express from "express";
-import { renderDocument } from "../services/documentRenderer";
-import { validateBody } from "../utils/validation";
-import { ServiceError, httpStatusFor, isServiceError } from "../utils/errors";
-import { logger } from "../utils/logger";
+import { renderDocument } from "../services/documentRenderer.js";
+import { validateBody } from "../utils/validation.js";
+import { httpStatusFor, isServiceError } from "../utils/errors.js";
+import { logger } from "../utils/logger.js";
 import { randomUUID } from "crypto";
 
 const router = express.Router();
 
 router.post("/render", async (req, res) => {
-  const requestId = (req.headers["x-request-id"] as string) || randomUUID();
+  const requestId = req.headers["x-request-id"] || randomUUID();
   res.setHeader("X-Request-ID", requestId);
   const started = Date.now();
   try {
@@ -30,9 +30,9 @@ router.post("/render", async (req, res) => {
       });
     }
     res.end(result.pdfBuffer);
-  } catch (e: any) {
+  } catch (e) {
     const code = isServiceError(e) ? e.code : "INTERNAL_ERROR";
-    const status = httpStatusFor(code as any);
+    const status = httpStatusFor(code);
     logger.error({ requestId, code, msg: e.message });
     res.status(status).json({ error: { code, message: e.message, requestId } });
   } finally {

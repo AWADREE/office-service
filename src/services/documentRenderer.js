@@ -4,38 +4,29 @@ import fs from "fs/promises";
 import PizZip from "pizzip";
 import Docxtemplater from "docxtemplater";
 import { randomUUID } from "crypto";
-import { flatten } from "./template/placeholderUtils";
-import { loadRegistry } from "./template/templateRegistry";
-import { ServiceError } from "../utils/errors";
+import { flatten } from "./template/placeholderUtils.js";
+import { loadRegistry } from "./template/templateRegistry.js";
+import { ServiceError } from "../utils/errors.js";
 import {
   convertWithLibreOffice,
   libreOfficeAvailable,
-} from "./converters/libreOfficeConverter";
-import { logger } from "../utils/logger";
-import { TemplateMeta, RenderResult } from "../types";
+} from "./converters/libreOfficeConverter.js";
+import { logger } from "../utils/logger.js";
 
 const TEMPLATES_DIR = process.env.TEMPLATES_DIR || path.resolve("templates");
 const LIBREOFFICE_PATH = process.env.LIBREOFFICE_PATH || "soffice";
 const MAX_DOC_SIZE_MB = parseInt(process.env.MAX_DOC_SIZE_MB || "10", 10);
 
-let libreOfficeReady: Promise<boolean> | null = null;
+let libreOfficeReady = null;
 function ensureLibreOfficeCheck() {
   if (!libreOfficeReady)
     libreOfficeReady = libreOfficeAvailable(LIBREOFFICE_PATH);
   return libreOfficeReady;
 }
 
-interface TemplateCacheEntry {
-  zip: PizZip;
-  mtimeMs: number;
-  filePath: string;
-}
-const templateCache = new Map<string, TemplateCacheEntry>();
+const templateCache = new Map();
 
-async function loadTemplate(
-  templateId: string,
-  meta: TemplateMeta
-): Promise<PizZip> {
+async function loadTemplate(templateId, meta) {
   const filePath = path.join(TEMPLATES_DIR, meta.file);
   try {
     const stat = await fs.stat(filePath);
@@ -53,11 +44,7 @@ async function loadTemplate(
   }
 }
 
-export async function renderDocument(
-  templateId: string,
-  data: Record<string, any>,
-  strict = true
-): Promise<RenderResult> {
+export async function renderDocument(templateId, data, strict = true) {
   const registry = loadRegistry(TEMPLATES_DIR);
   const meta = registry[templateId];
   if (!meta)
@@ -76,9 +63,8 @@ export async function renderDocument(
 
   try {
     doc.render();
-  } catch (err: any) {
+  } catch (err) {
     if (strict) throw new ServiceError("RENDER_FAILURE", err.message, err);
-    // Non-strict: placeholders remain
   }
 
   const buffer = doc.getZip().generate({ type: "nodebuffer" });
@@ -94,13 +80,12 @@ export async function renderDocument(
   const docxPath = path.join(tmpDir, `${requestId}.docx`);
   await fs.writeFile(docxPath, buffer);
 
-  let pdfPath: string | undefined;
+  let pdfPath;
   const startConv = Date.now();
   try {
     const libreAvail = await ensureLibreOfficeCheck();
-    if (!libreAvail) {
+    if (!libreAvail)
       throw new ServiceError("CONVERSION_FAILURE", "LibreOffice not available");
-    }
     pdfPath = await convertWithLibreOffice(docxPath, tmpDir, LIBREOFFICE_PATH);
   } finally {
     logger.info({
@@ -111,6 +96,6 @@ export async function renderDocument(
     });
   }
 
-  const stat = await fs.stat(pdfPath!);
-  return { pdfPath: pdfPath!, filename: `${templateId}.pdf`, size: stat.size };
+  const stat = await fs.stat(pdfPath);
+  return { pdfPath, filename: `${templateId}.pdf`, size: stat.size };
 }
